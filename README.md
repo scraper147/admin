@@ -65,6 +65,20 @@ Supprimez le jeton sur GitHub (Settings → Developer settings → Personal acce
 
 Activez **« Activer le raccourci article »** et choisissez un article du catalogue du bar : sur la caisse, un bouton avec son nom remplace « + Article libre » (l'article libre reste dans le menu ⋮). Le réglage fait partie du catalogue : cliquez sur **Publier la version N** (en haut) pour l'envoyer aux caisses. Si l'article choisi est masqué ou supprimé dans le catalogue, la publication est bloquée avec un message : choisissez-en un autre ou désactivez le raccourci. Les caisses Bar l'appliquent après leur mise à jour.
 
+## Bar › Offres (happy hour, prix promo)
+
+**+ Nouvelle offre** : donnez un nom (affiché sur la tablette), choisissez **un article ou une catégorie**, puis la remise : **montant en moins**, **pourcentage** (100 % = offert) ou **prix fixe**. L'aperçu montre le prix avant → après. Points de vente : Tous ou certains. Période et plage horaire facultatives (une journée va de 6 h à 6 h : « le 12/12 » couvre la nuit jusqu'à 6 h ; une plage peut passer minuit, fin à 00:00 = minuit). Chaque offre peut être modifiée, dupliquée, désactivée ou supprimée.
+
+Les offres font partie du catalogue du bar : cliquez sur **Publier la version N** **avant la soirée** (les tablettes doivent avoir installé ce catalogue). Si plusieurs offres touchent un article, le prix le plus bas gagne ; une offre qui ne baisse pas le prix est ignorée. Masquer ou supprimer un article ou une catégorie utilisé par une offre bloque la publication avec un message vers Bar › Offres.
+
+Dans le **Bilan du bar**, la section **Offres** donne par offre les articles vendus, le chiffre d'affaires et la remise accordée (par point de vente). Le CSV ajoute `bilan-offres_….csv`.
+
+## Bar › Paramètres : gestion de caisse
+
+**« Activer la gestion de caisse »** : les tablettes demandent le fond de caisse à l'ouverture et proposent Retrait, Ajout et Décompte final dans le menu ⋮ (part avec la prochaine publication du catalogue). Dans le Bilan du bar, la section **Caisse** montre par point de vente : fond, ventes cash, ajouts, retraits, attendu, compté et écart (vert si 0), avec les mouvements dépliables et les mentions « Fond non saisi », « Décompte non fait », « Ventes après le décompte ». Le CSV ajoute `bilan-caisse-bar_….csv`.
+
+Les nouveaux fichiers de ventes du bar couvrent une journée de 6 h à 6 h (« Soirée du JJ/MM (de 6 h à 6 h) ») : « Charger les ventes » ne prend alors que le fichier du jour choisi.
+
 ## Bilan depuis le dépôt des ventes
 
 Les caisses envoient leurs exports dans le dépôt privé `ventes`. Le Bilan peut les lire directement :
