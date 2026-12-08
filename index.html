@@ -243,7 +243,7 @@ td>.sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .lvcard{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--surface)}
 .lvcard.done{border-left-color:var(--green)}.lvcard p{margin:6px 0 0;overflow-wrap:anywhere}.lvcard .row-between{gap:8px;flex-wrap:wrap}.lvcard a{color:inherit}
 .lvstat{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--gold);color:#1A1408}.lvstat.done{background:var(--green);color:#fff}
-.lvnote{flex:1 1 200px;max-width:420px}.coenc{color:var(--green);font-weight:600}.ofcard{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--surface)}.ofcard.st-off{border-left-color:var(--line);opacity:.8}.ofcard.st-wait{border-left-color:var(--gold)}.ofcard p{margin:6px 0 0}.ofcard .cbtns{margin-top:10px;align-items:center}.ofcard .x{border:none;background:none;color:var(--red);font-weight:700;padding:2px 6px;font-size:14px}.ofstat{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--green);color:#fff}.ofstat.st-off{background:var(--line);color:inherit}.ofstat.st-wait{background:var(--gold);color:#1A1408}.ofbar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:10px}.ofbar i{display:block;height:100%;background:var(--green)}.hstidy{max-width:1180px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--band-muted);font-size:14px}.copays{font-size:14px;color:var(--muted)}.cogood{border-color:var(--green);color:var(--green)}.copay{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}.copay input,.copay select{width:100%;max-width:260px}.copay .rsel{margin:4px 0 8px}.lvcard.cmd{border-left-style:double;border-left-width:6px}
+.lvnote{flex:1 1 200px;max-width:420px}.coenc{color:var(--green);font-weight:600}.rsbar{max-width:1180px;margin:8px auto 0;display:flex;flex-direction:column;gap:6px}.rsdates{display:flex;flex-wrap:wrap;gap:10px 16px;color:var(--band-muted);font-weight:600}.rsdates label{display:flex;align-items:center;gap:8px}.rsdates input{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--band-line);background:var(--surface);color:var(--ink);font:inherit}.rsbar .ssbar{margin:0}.rsquick .rchip{height:34px;font-size:13px}.rstiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:10px}.rstile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:2px}.rstile span{font-size:13px;color:var(--muted);font-weight:600}.rstile b{font-size:22px}.rstile small{color:var(--muted)}.rstile.warn b{color:var(--red)}.ofcard{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--surface)}.ofcard.st-off{border-left-color:var(--line);opacity:.8}.ofcard.st-wait{border-left-color:var(--gold)}.ofcard p{margin:6px 0 0}.ofcard .cbtns{margin-top:10px;align-items:center}.ofcard .x{border:none;background:none;color:var(--red);font-weight:700;padding:2px 6px;font-size:14px}.ofstat{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--green);color:#fff}.ofstat.st-off{background:var(--line);color:inherit}.ofstat.st-wait{background:var(--gold);color:#1A1408}.ofbar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:10px}.ofbar i{display:block;height:100%;background:var(--green)}.hstidy{max-width:1180px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--band-muted);font-size:14px}.copays{font-size:14px;color:var(--muted)}.cogood{border-color:var(--green);color:var(--green)}.copay{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}.copay input,.copay select{width:100%;max-width:260px}.copay .rsel{margin:4px 0 8px}.lvcard.cmd{border-left-style:double;border-left-width:6px}
 .sssub td{font-weight:700;background:var(--soft);border-top:2px solid var(--line)}
 @media print{body.printliv .lvcard{break-inside:avoid;border-color:#999}body.printliv .lvnote:placeholder-shown{display:none}}
 .req{color:var(--red);font-weight:700}.reqnote{margin:8px 0 0;font-size:13px;color:var(--muted)}.coform form>.cbtns{margin-top:18px}
@@ -1256,7 +1256,7 @@ var MOD = 'accueil';
 var SUBS = {
   bar: [{ id: 'catalogue', nom: 'Catalogue', render: function () { renderCatalogue(); } }, { id: 'bilan', nom: 'Bilan', render: function () { renderBilan(); } }],
   chloro: [{ id: 'catalogue', nom: 'Catalogue', render: function () { renderCatalogue(); } }, { id: 'stock', nom: 'Stock', render: function () { renderStock(); } }, { id: 'bilan', nom: 'Bilan', render: function () { renderBilan(); } }],
-  sapin: [{ id: 'catalogue', nom: 'Catalogue', render: function () { renderCatalogue(); } }, { id: 'offres', nom: 'Offres', render: function () { renderSapOffres(); } }, { id: 'stock', nom: 'Stock', render: function () { renderSapStock(); } }, { id: 'caisse', nom: 'Caisse', render: function () { renderSapCaisse(); } }, { id: 'commandes', nom: 'Commandes', render: function () { renderSapCommandes(); } }, { id: 'factures', nom: 'Factures', render: function () { renderSapFactures(); } }, { id: 'livraisons', nom: 'Livraisons', render: function () { renderSapLivraisons(); } }, { id: 'bilan', nom: 'Bilan', render: function () { renderBilan(); } }, { id: 'hist', nom: 'Historique de vente', render: function () { renderSapHist(); } }, { id: 'ticket', nom: 'Ticket', render: function () { renderSapTicket(); } }]
+  sapin: [{ id: 'catalogue', nom: 'Catalogue', render: function () { renderCatalogue(); } }, { id: 'offres', nom: 'Offres', render: function () { renderSapOffres(); } }, { id: 'stock', nom: 'Stock', render: function () { renderSapStock(); } }, { id: 'caisse', nom: 'Caisse', render: function () { renderSapCaisse(); } }, { id: 'commandes', nom: 'Commandes', render: function () { renderSapCommandes(); } }, { id: 'factures', nom: 'Factures', render: function () { renderSapFactures(); } }, { id: 'livraisons', nom: 'Livraisons', render: function () { renderSapLivraisons(); } }, { id: 'bilan', nom: 'Bilan', render: function () { renderBilan(); } }, { id: 'resume', nom: 'Résumé de ventes', render: function () { renderSapResume(); } }, { id: 'hist', nom: 'Historique de vente', render: function () { renderSapHist(); } }, { id: 'ticket', nom: 'Ticket', render: function () { renderSapTicket(); } }]
 };
 var SUB = { bar: 'catalogue', chloro: 'catalogue', sapin: 'catalogue' };
 /* Anciennes adresses (#bilan, #catalogue, #stock) : renvoyées vers le nouveau menu */
@@ -3184,6 +3184,147 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) { var t = e.target; if (OF.form && t.hasAttribute && t.hasAttribute('data-off') && t.type !== 'checkbox' && t.tagName !== 'SELECT') OF.form[t.getAttribute('data-off')] = t.value; });
 document.addEventListener('change', function (e) { var t = e.target; if (OF.form && t.hasAttribute && t.hasAttribute('data-off')) OF.form[t.getAttribute('data-off')] = t.type === 'checkbox' ? t.checked : t.value; });
+
+/* ================= Gestion sapin › Résumé de ventes : un ou plusieurs stands, entre deux dates =================
+   Lit les fichiers de ventes de la Caisse Sapins (sapin/ventes/ et ancien emplacement sapin/) dont la date et le stand
+   (tirés du nom AAAA-MM-JJ_<pdv>_…) correspondent ; doublon stand + jour : le miseAJour le plus récent gagne.
+   Contenu gardé en mémoire seulement (données personnelles éventuelles). */
+var RS = { from: '', to: '', stands: null, tree: null, treeAt: null, loading: false, err: null, data: {}, cat: null, catTried: false, busy: false, pending: 0 };
+function rsParse(path) { var m = /(?:^|\/)(\d{4}-\d{2}-\d{2})_([^_\/]+)_[^\/]*\.json$/i.exec(path); return m ? { date: m[1], pdv: m[2] } : null; }
+function rsList() {
+  var tok = getToken(); if (!tok || RS.loading) return;
+  RS.loading = true; RS.err = null; render();
+  ghFetch('/repos/' + SALES_REPO + '/git/trees/HEAD?recursive=1', {}, tok).then(function (t) { return t; }, function (e) { if (e.status === 409) return { tree: [] }; throw e; }).then(function (t) {
+    RS.tree = (t.tree || []).filter(function (x) { return x.type === 'blob' && /^sapin\//.test(x.path) && !/^sapin\/(stock|caisse|commandes|factures|livraisons)\//.test(x.path) && /\.json$/i.test(x.path); })
+      .map(function (x) { var p = rsParse(x.path); return p ? { path: x.path, sha: x.sha, date: p.date, pdv: p.pdv } : null; }).filter(Boolean);
+    RS.loading = false; RS.treeAt = new Date();
+    if (!RS.from && RS.tree.length) { var last = RS.tree.map(function (f) { return f.date; }).sort().pop(); RS.from = RS.to = last; }
+    render();
+  }).catch(function (e) { RS.loading = false; RS.tree = RS.tree || []; RS.err = bghErr(e); render(); });
+}
+function rsStands() {
+  var o = {}, order = [];
+  if (RS.cat) RS.cat.pointsDeVente.forEach(function (p) { if (!o[p.id]) { o[p.id] = p.nom; order.push(p.id); } });
+  (RS.tree || []).forEach(function (f) { if (!o[f.pdv]) { var d = RS.data[f.sha]; o[f.pdv] = d && d.pointDeVente && d.pointDeVente.nom || f.pdv; order.push(f.pdv); } });
+  return order.map(function (id) { return { id: id, nom: o[id] }; });
+}
+function rsSel() { var st = rsStands(); if (!RS.stands) return st.map(function (s) { return s.id; }); return RS.stands.filter(function (id) { return st.some(function (s) { return s.id === id; }); }); }
+function rsFiles() {
+  var sel = rsSel(); if (!RS.tree || !RS.from || !RS.to) return [];
+  return RS.tree.filter(function (f) { return f.date >= RS.from && f.date <= RS.to && sel.indexOf(f.pdv) >= 0; });
+}
+function rsFetchMissing() {
+  var tok = getToken(); if (!tok) return;
+  var todo = rsFiles().filter(function (f) { return RS.data[f.sha] === undefined; }); if (!todo.length) return;
+  todo.forEach(function (f) { RS.data[f.sha] = null; }); RS.pending += todo.length; render();
+  var i = 0;
+  function next() {
+    if (i >= todo.length) return Promise.resolve(); var f = todo[i++];
+    return bghRaw(f.path, tok).then(function (txt) { var d = null; try { d = JSON.parse(txt); } catch (e) {} RS.data[f.sha] = d && d.format === 'agri-garden-caisse/ventes' && Array.isArray(d.ventes) ? d : false; },
+      function () { delete RS.data[f.sha]; RS.err = 'Certains fichiers n’ont pas pu être lus : réessayez avec « Actualiser ».'; }).then(function () { RS.pending--; next(); });
+  }
+  Promise.all([next(), next(), next(), next(), next(), next()]).then(function () { render(); });
+}
+function rsCompute() {
+  var files = rsFiles(), best = {}, R = { nFiles: 0, bad: 0, n: 0, ann: 0, total: 0, cash: 0, bc: 0, np: 0, pre: 0, liv: 0, offN: 0, offVal: 0, perStand: {}, perDay: {}, days: {}, art: {}, artOrder: [], stands: rsSel() };
+  files.forEach(function (f) { var d = RS.data[f.sha]; if (d === false) { R.bad++; return; } if (!d) return; var k = f.pdv + '|' + f.date; if (!best[k] || (d.miseAJour || '') > (best[k].miseAJour || '')) best[k] = d; });
+  var seen = {}, catOrder = {};
+  if (RS.cat) { var i = 0; RS.cat.categories.forEach(function (k) { k.produits.forEach(function (p) { catOrder[p.id] = ++i; }); }); }
+  Object.keys(best).forEach(function (key) {
+    var d = best[key], pdv = key.split('|')[0], day = key.split('|')[1]; R.nFiles++;
+    var ps = R.perStand[pdv] || (R.perStand[pdv] = { nom: (d.pointDeVente && d.pointDeVente.nom) || pdv, n: 0, total: 0, cash: 0, bc: 0, np: 0, pre: 0, liv: 0 });
+    d.ventes.forEach(function (v) {
+      if (!v || typeof v.horodatage !== 'string' || seen[v.id]) return; seen[v.id] = 1;
+      if (v.annulation) { R.ann++; return; }
+      var p = v.paiement || {}, t = +v.total || 0, np = vNonPaye(v), pre = v.commande && typeof v.commande === 'object' ? Math.max(0, +v.commande.dejaPaye || 0) : 0;
+      R.n++; R.total += t; R.cash += +p.cash || 0; R.bc += +p.bancontact || 0; R.np += np; R.pre += pre;
+      ps.n++; ps.total += t; ps.cash += +p.cash || 0; ps.bc += +p.bancontact || 0; ps.np += np; ps.pre += pre;
+      var pd = R.perDay[day] || (R.perDay[day] = {}); pd[pdv] = (pd[pdv] || 0) + t; R.days[day] = 1;
+      (v.lignes || []).forEach(function (l) {
+        if (!l) return;
+        if (isLivLine(l)) { R.liv += +l.quantite || 0; ps.liv += +l.quantite || 0; }
+        if (l.offre && typeof l.offre === 'object') { R.offN += +l.quantite || 0; R.offVal += (+l.offre.prixNormal || 0) * (+l.quantite || 0); }
+        var k = l.produitId ? l.produitId + (l.offre ? '#offert' : '') : 'libre:' + (l.libelle || '');
+        var a = R.art[k] || (R.art[k] = { lib: l.offre ? (l.libelle || '') : (l.libelle || ''), cat: l.categorie || (l.produitId ? '' : 'Articles libres'), libre: !l.produitId, off: !!l.offre, q: 0, m: 0, per: {}, ord: catOrder[l.produitId] || 9999 });
+        a.q += +l.quantite || 0; a.m += +l.total || 0; a.per[pdv] = (a.per[pdv] || 0) + (+l.quantite || 0);
+      });
+    });
+  });
+  R.artOrder = Object.keys(R.art).sort(function (x, y) { var a = R.art[x], b = R.art[y]; return a.ord - b.ord || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.lib.localeCompare(b.lib); });
+  return R;
+}
+function rsSetRange(kind) {
+  var t = todayIso(), dates = (RS.tree || []).map(function (f) { return f.date; }).sort();
+  if (kind === 'today') { RS.from = RS.to = t; }
+  else if (kind === 'yesterday') { RS.from = RS.to = addDays(t, -1); }
+  else if (kind === '7') { RS.from = addDays(t, -6); RS.to = t; }
+  else if (kind === 'all' && dates.length) { RS.from = dates[0]; RS.to = dates[dates.length - 1]; }
+}
+function renderSapResume() {
+  var el = document.getElementById('mod');
+  if (!RS.catTried && getToken()) { RS.catTried = true; ghGetCatalogue(SAPIN_REPO, getToken()).then(function (r) { RS.cat = r.json ? normalizeCat(r.json) : null; render(); }, function () {}); }
+  if (RS.tree === null && !RS.loading && getToken()) { rsList(); }
+  var st = rsStands(), sel = rsSel();
+  var band = '<div class="band"><div class="band-top"><h1>Résumé de ventes</h1></div><div class="rsbar">' +
+    '<div class="rsdates"><label>Du <input type="date" data-rs-d="from" value="' + esc(RS.from) + '"></label><label>au <input type="date" data-rs-d="to" value="' + esc(RS.to) + '"></label></div>' +
+    '<div class="rsel ssbar rsquick">' + [['today', 'Aujourd’hui'], ['yesterday', 'Hier'], ['7', '7 derniers jours'], ['all', 'Toute la saison']].map(function (q) { return '<button class="rchip" data-rs="range" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '<button class="rchip" data-rs="reload"' + (RS.loading ? ' disabled' : '') + '>' + (RS.loading ? 'Lecture…' : 'Actualiser') + '</button></div>' +
+    (st.length ? '<div class="rsel ssbar" role="group" aria-label="Stands"><button class="rchip' + (sel.length === st.length ? ' on' : '') + '" data-rs="all">Tous les stands</button>' + st.map(function (s) { return '<button class="rchip' + (sel.indexOf(s.id) >= 0 ? ' on' : '') + '" data-rs="stand" data-v="' + esc(s.id) + '" aria-pressed="' + (sel.indexOf(s.id) >= 0) + '">' + esc(s.nom) + '</button>'; }).join('') + '</div>' : '') + '</div></div>';
+  var alerts = [];
+  if (!getToken()) alerts.push('<div class="alert">Appareil verrouillé : les fichiers de ventes ne peuvent pas être lus. <button class="btn sm" data-a="go" data-v="parametres">Déverrouiller</button></div>');
+  if (RS.err) alerts.push('<div class="alert err">' + RS.err + '</div>');
+  var main = alerts.length ? '<div class="alerts">' + alerts.join('') + '</div>' : '';
+  if (RS.tree === null) { el.innerHTML = band + '<main>' + main + (getToken() ? '<section><p class="empty">Lecture de la liste des fichiers de ventes…</p></section>' : '') + '</main>' + vToast(); return; }
+  if (RS.from && RS.to && RS.from > RS.to) { el.innerHTML = band + '<main>' + main + '<section><p class="empty">La date de début est après la date de fin.</p></section></main>' + vToast(); return; }
+  if (!sel.length) { el.innerHTML = band + '<main>' + main + '<section><p class="empty">Choisissez au moins un stand.</p></section></main>' + vToast(); return; }
+  rsFetchMissing();
+  if (RS.pending > 0) { el.innerHTML = band + '<main>' + main + '<section><p class="empty">Lecture des ventes… (' + RS.pending + ' fichier' + (RS.pending > 1 ? 's' : '') + ')</p></section></main>' + vToast(); return; }
+  var R = rsCompute(), stIds = sel.filter(function (id) { return R.perStand[id]; }), nm = function (id) { var s = st.filter(function (x) { return x.id === id; })[0]; return s ? s.nom : id; };
+  var per = (RS.from === RS.to ? 'le ' + longDate(RS.from) + ' ' + RS.from.slice(0, 4) : 'du ' + dmy(RS.from) + ' au ' + dmy(RS.to)) + ' · ' + (sel.length === st.length ? 'tous les stands' : sel.map(nm).join(', '));
+  var h = '<section class="rssec"><div class="row-between"><h3>Ventes ' + esc(per) + '</h3><div class="cbtns noprint"><button class="btn" data-rs="print"' + (R.n ? '' : ' disabled') + '>Imprimer</button><button class="btn" data-rs="csv"' + (R.n || R.ann ? '' : ' disabled') + '>Exporter pour Excel</button></div></div>';
+  if (!R.nFiles) { el.innerHTML = band + '<main>' + main + h + '<p class="empty">Aucune vente pour cette période et ces stands.</p></section></main>' + vToast(); return; }
+  function tile(lab, val, sub, cls) { return '<div class="rstile' + (cls ? ' ' + cls : '') + '"><span>' + lab + '</span><b class="num">' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+  h += '<div class="rstiles">' + tile('Chiffre d’affaires', money(R.total), R.liv ? 'dont ' + R.liv + ' livraison' + (R.liv > 1 ? 's' : '') : '') + tile('Ventes', R.n, R.ann ? R.ann + ' annulée' + (R.ann > 1 ? 's' : '') + ', non comptée' + (R.ann > 1 ? 's' : '') : '') + tile('Panier moyen', money(R.n ? R.total / R.n : 0)) +
+    tile('Cash', money(R.cash)) + tile('Bancontact', money(R.bc)) + (R.np ? tile('À facturer (non payé)', money(R.np), '', 'warn') : '') + (R.pre ? tile('Payé à la commande', money(R.pre)) : '') + (R.offN ? tile('Articles offerts', R.offN, 'valeur ' + money(R.offVal)) : '') + '</div>' +
+    (R.bad ? '<p class="hint">' + R.bad + ' fichier' + (R.bad > 1 ? 's' : '') + ' illisible' + (R.bad > 1 ? 's' : '') + ' ignoré' + (R.bad > 1 ? 's' : '') + '.</p>' : '') + '</section>';
+  // Par stand
+  var npc = R.np > 0, prc = R.pre > 0;
+  h += '<section class="rssec"><h3>Par stand</h3><div class="scroll"><table class="stab bil"><thead><tr><th>Stand</th><th class="r">Ventes</th><th class="r">Cash</th><th class="r">Bancontact</th>' + (npc ? '<th class="r">À facturer</th>' : '') + (prc ? '<th class="r">Payé à la commande</th>' : '') + '<th class="r">Livraisons</th><th class="r">Total</th><th class="r">Part</th></tr></thead><tbody>' +
+    stIds.map(function (id) { var p = R.perStand[id]; return '<tr><td>' + esc(p.nom) + '</td><td class="r num">' + p.n + '</td><td class="r num">' + money(p.cash) + '</td><td class="r num">' + money(p.bc) + '</td>' + (npc ? '<td class="r num">' + money(p.np) + '</td>' : '') + (prc ? '<td class="r num">' + money(p.pre) + '</td>' : '') + '<td class="r num">' + p.liv + '</td><td class="r num"><strong>' + money(p.total) + '</strong></td><td class="r num">' + (R.total ? Math.round(p.total / R.total * 100) : 0) + ' %</td></tr>'; }).join('') +
+    (stIds.length > 1 ? '<tr class="tot"><td>Total</td><td class="r num">' + R.n + '</td><td class="r num">' + money(R.cash) + '</td><td class="r num">' + money(R.bc) + '</td>' + (npc ? '<td class="r num">' + money(R.np) + '</td>' : '') + (prc ? '<td class="r num">' + money(R.pre) + '</td>' : '') + '<td class="r num">' + R.liv + '</td><td class="r num">' + money(R.total) + '</td><td class="r num">100 %</td></tr>' : '') + '</tbody></table></div></section>';
+  // Par jour
+  var days = Object.keys(R.days).sort();
+  if (days.length > 1 || stIds.length > 1) h += '<section class="rssec"><h3>Par jour</h3><div class="scroll"><table class="stab bil"><thead><tr><th>Jour</th>' + (stIds.length > 1 ? stIds.map(function (id) { return '<th class="r">' + esc(R.perStand[id].nom) + '</th>'; }).join('') : '') + '<th class="r">Total</th></tr></thead><tbody>' +
+    days.map(function (d) { var tt = 0; var cells = stIds.map(function (id) { var v = R.perDay[d][id] || 0; tt += v; return '<td class="r num">' + (v ? money(v) : '—') + '</td>'; }).join(''); return '<tr><td>' + esc(shortDate(d)) + '</td>' + (stIds.length > 1 ? cells : '') + '<td class="r num"><strong>' + money(tt) + '</strong></td></tr>'; }).join('') +
+    (days.length > 1 ? '<tr class="tot"><td>Total</td>' + (stIds.length > 1 ? stIds.map(function (id) { return '<td class="r num">' + money(R.perStand[id].total) + '</td>'; }).join('') : '') + '<td class="r num">' + money(R.total) + '</td></tr>' : '') + '</tbody></table></div></section>';
+  // Par article
+  var tq = 0;
+  h += '<section class="rssec"><h3>Par article</h3><div class="scroll"><table class="stab bil"><thead><tr><th>Article</th>' + (stIds.length > 1 ? stIds.map(function (id) { return '<th class="r">' + esc(R.perStand[id].nom) + '</th>'; }).join('') : '') + '<th class="r">Quantité</th><th class="r">Montant</th></tr></thead><tbody>' +
+    R.artOrder.map(function (k) { var a = R.art[k]; tq += a.q; return '<tr><td>' + esc(a.lib) + (a.libre ? ' <span class="tag">article libre</span>' : '') + (a.off ? ' <span class="tag">offert</span>' : '') + '</td>' + (stIds.length > 1 ? stIds.map(function (id) { return '<td class="r num">' + (a.per[id] || '—') + '</td>'; }).join('') : '') + '<td class="r num"><strong>' + a.q + '</strong></td><td class="r num">' + money(a.m) + '</td></tr>'; }).join('') +
+    '<tr class="tot"><td>Total</td>' + (stIds.length > 1 ? stIds.map(function (id) { var s = 0; R.artOrder.forEach(function (k) { s += R.art[k].per[id] || 0; }); return '<td class="r num">' + s + '</td>'; }).join('') : '') + '<td class="r num">' + tq + '</td><td class="r num">' + money(R.artOrder.reduce(function (s, k) { return s + R.art[k].m; }, 0)) + '</td></tr></tbody></table></div>' +
+    '<p class="hint">' + R.nFiles + ' fichier' + (R.nFiles > 1 ? 's' : '') + ' de ventes (un par stand et par jour, le plus récent si une tablette a envoyé plusieurs fois)' + (RS.treeAt ? ', liste lue à ' + String(RS.treeAt.getHours()).padStart(2, '0') + ':' + String(RS.treeAt.getMinutes()).padStart(2, '0') : '') + '. Ventes annulées non comptées.</p></section>';
+  el.innerHTML = band + '<main>' + main + h + '</main>' + vToast();
+}
+function rsCsv() {
+  var R = rsCompute(), st = R.stands.filter(function (id) { return R.perStand[id]; }), rows = [['Résumé de ventes', RS.from, RS.to, st.map(function (id) { return R.perStand[id].nom; }).join(', ')], [],
+    ['Stand', 'Ventes', 'Cash (€)', 'Bancontact (€)', 'À facturer (€)', 'Payé à la commande (€)', 'Livraisons', 'Total (€)']];
+  st.forEach(function (id) { var p = R.perStand[id]; rows.push([p.nom, p.n, p.cash, p.bc, p.np, p.pre, p.liv, p.total]); });
+  rows.push(['Total', R.n, R.cash, R.bc, R.np, R.pre, R.liv, R.total], [], ['Jour'].concat(st.map(function (id) { return R.perStand[id].nom; }), ['Total (€)']));
+  Object.keys(R.days).sort().forEach(function (d) { var tt = 0; rows.push([d].concat(st.map(function (id) { var v = R.perDay[d][id] || 0; tt += v; return v; }), [tt])); });
+  rows.push([], ['Article'].concat(st.map(function (id) { return R.perStand[id].nom; }), ['Quantité', 'Montant (€)']));
+  R.artOrder.forEach(function (k) { var a = R.art[k]; rows.push([a.lib + (a.off ? ' (offert)' : '')].concat(st.map(function (id) { return a.per[id] || 0; }), [a.q, a.m])); });
+  download('resume-ventes-sapins_' + RS.from + '_' + RS.to + '.csv', rows); toast('Fichier pour Excel téléchargé');
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-rs]'); if (!b || b.disabled) return;
+  var a = b.getAttribute('data-rs'), v = b.getAttribute('data-v');
+  if (a === 'range') { rsSetRange(v); render(); }
+  else if (a === 'reload') { RS.tree = null; RS.data = {}; RS.err = null; RS.catTried = false; rsList(); }
+  else if (a === 'all') { RS.stands = null; render(); }
+  else if (a === 'stand') { var cur = rsSel().slice(), i = cur.indexOf(v); if (i >= 0) cur.splice(i, 1); else cur.push(v); RS.stands = cur; render(); }
+  else if (a === 'csv') rsCsv();
+  else if (a === 'print') window.print();
+});
+document.addEventListener('change', function (e) { var t = e.target; if (t.hasAttribute && t.hasAttribute('data-rs-d')) { RS[t.getAttribute('data-rs-d')] = t.value; render(); } });
 
 function sapHomeStatus() {
   var st = BIL_CUR === 'sapin' ? { FILES: FILES } : BIL_ST.sapin;
