@@ -2,7 +2,7 @@
 
 Application d'administration des caisses. Le menu principal a un module par activité, chacun avec ses onglets :
 
-- **Bar** : Catalogue, Bilan (Caisse Bar).
+- **Bar** : Catalogue, Bilan, Paramètres (Caisse Bar).
 - **Chlorophylle Night** : Catalogue, Stock (comptage par événement), Bilan (Caisse Soirée).
 - **Gestion sapin** : Catalogue, Offres, Stock, Caisse, Commandes, Factures, Livraisons, Bilan, Résumé de ventes, Historique de vente, Ticket (Caisse Sapins).
 - **Paramètres**.
@@ -60,6 +60,10 @@ Plus simple quand c'est possible : modifier le jeton existant sur GitHub (**Edit
 ### En cas de perte d'un appareil ou de fuite de la phrase
 
 Supprimez le jeton sur GitHub (Settings → Developer settings → Personal access tokens), puis refaites une clé chiffrée avec un nouveau jeton et une nouvelle phrase.
+
+## Bar › Paramètres : raccourci article
+
+Activez **« Activer le raccourci article »** et choisissez un article du catalogue du bar : sur la caisse, un bouton avec son nom remplace « + Article libre » (l'article libre reste dans le menu ⋮). Le réglage fait partie du catalogue : cliquez sur **Publier la version N** (en haut) pour l'envoyer aux caisses. Si l'article choisi est masqué ou supprimé dans le catalogue, la publication est bloquée avec un message : choisissez-en un autre ou désactivez le raccourci. Les caisses Bar l'appliquent après leur mise à jour.
 
 ## Bilan depuis le dépôt des ventes
 
