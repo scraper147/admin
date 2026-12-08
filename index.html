@@ -3225,6 +3225,9 @@ function rsFetchMissing() {
   }
   Promise.all([next(), next(), next(), next(), next(), next()]).then(function () { render(); });
 }
+/* Sous-totaux du Résumé : Sapins (Nordmann, Fraseri, Épicéa, Sapins en motte) / Autres (Accessoires, Services, articles libres…) */
+var RS_SAPINS = ['nordmann', 'fraseri', 'epicea', 'sapins en motte'];
+function rsGrp(cat) { var c = String(cat || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); return RS_SAPINS.indexOf(c) >= 0 ? 'sap' : 'aut'; }
 function rsCompute() {
   var files = rsFiles(), best = {}, R = { nFiles: 0, bad: 0, n: 0, ann: 0, total: 0, cash: 0, bc: 0, np: 0, pre: 0, liv: 0, offN: 0, offVal: 0, perStand: {}, perDay: {}, days: {}, art: {}, artOrder: [], stands: rsSel() };
   files.forEach(function (f) { var d = RS.data[f.sha]; if (d === false) { R.bad++; return; } if (!d) return; var k = f.pdv + '|' + f.date; if (!best[k] || (d.miseAJour || '') > (best[k].miseAJour || '')) best[k] = d; });
@@ -3245,12 +3248,14 @@ function rsCompute() {
         if (isLivLine(l)) { R.liv += +l.quantite || 0; ps.liv += +l.quantite || 0; }
         if (l.offre && typeof l.offre === 'object') { R.offN += +l.quantite || 0; R.offVal += (+l.offre.prixNormal || 0) * (+l.quantite || 0); }
         var k = l.produitId ? l.produitId + (l.offre ? '#offert' : '') : 'libre:' + (l.libelle || '');
-        var a = R.art[k] || (R.art[k] = { lib: l.offre ? (l.libelle || '') : (l.libelle || ''), cat: l.categorie || (l.produitId ? '' : 'Articles libres'), libre: !l.produitId, off: !!l.offre, q: 0, m: 0, per: {}, ord: catOrder[l.produitId] || 9999 });
+        var a = R.art[k] || (R.art[k] = { lib: l.offre ? (l.libelle || '') : (l.libelle || ''), cat: l.categorie || (l.produitId ? '' : 'Articles libres'), libre: !l.produitId, off: !!l.offre, q: 0, m: 0, per: {}, ord: catOrder[l.produitId] || 9999, grp: rsGrp(l.categorie) });
         a.q += +l.quantite || 0; a.m += +l.total || 0; a.per[pdv] = (a.per[pdv] || 0) + (+l.quantite || 0);
       });
     });
   });
-  R.artOrder = Object.keys(R.art).sort(function (x, y) { var a = R.art[x], b = R.art[y]; return a.ord - b.ord || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.lib.localeCompare(b.lib); });
+  R.grp = { sap: { q: 0, m: 0, per: {} }, aut: { q: 0, m: 0, per: {} } };
+  Object.keys(R.art).forEach(function (k) { var a = R.art[k], g = R.grp[a.grp]; g.q += a.q; g.m += a.m; Object.keys(a.per).forEach(function (id) { g.per[id] = (g.per[id] || 0) + a.per[id]; }); });
+  R.artOrder = Object.keys(R.art).sort(function (x, y) { var a = R.art[x], b = R.art[y]; return (a.grp === b.grp ? 0 : a.grp === 'sap' ? -1 : 1) || a.ord - b.ord || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.lib.localeCompare(b.lib); });
   return R;
 }
 function rsSetRange(kind) {
@@ -3283,7 +3288,7 @@ function renderSapResume() {
   var h = '<section class="rssec"><div class="row-between"><h3>Ventes ' + esc(per) + '</h3><div class="cbtns noprint"><button class="btn" data-rs="print"' + (R.n ? '' : ' disabled') + '>Imprimer</button><button class="btn" data-rs="csv"' + (R.n || R.ann ? '' : ' disabled') + '>Exporter pour Excel</button></div></div>';
   if (!R.nFiles) { el.innerHTML = band + '<main>' + main + h + '<p class="empty">Aucune vente pour cette période et ces stands.</p></section></main>' + vToast(); return; }
   function tile(lab, val, sub, cls) { return '<div class="rstile' + (cls ? ' ' + cls : '') + '"><span>' + lab + '</span><b class="num">' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
-  h += '<div class="rstiles">' + tile('Chiffre d’affaires', money(R.total), R.liv ? 'dont ' + R.liv + ' livraison' + (R.liv > 1 ? 's' : '') : '') + tile('Ventes', R.n, R.ann ? R.ann + ' annulée' + (R.ann > 1 ? 's' : '') + ', non comptée' + (R.ann > 1 ? 's' : '') : '') + tile('Panier moyen', money(R.n ? R.total / R.n : 0)) +
+  h += '<div class="rstiles">' + tile('Chiffre d’affaires', money(R.total), R.liv ? 'dont ' + R.liv + ' livraison' + (R.liv > 1 ? 's' : '') : '') + tile('Sapins', money(R.grp.sap.m), R.grp.sap.q + ' pièce' + (R.grp.sap.q > 1 ? 's' : '')) + tile('Autres', money(R.grp.aut.m), 'accessoires, services') + tile('Ventes', R.n, R.ann ? R.ann + ' annulée' + (R.ann > 1 ? 's' : '') + ', non comptée' + (R.ann > 1 ? 's' : '') : '') + tile('Panier moyen', money(R.n ? R.total / R.n : 0)) +
     tile('Cash', money(R.cash)) + tile('Bancontact', money(R.bc)) + (R.np ? tile('À facturer (non payé)', money(R.np), '', 'warn') : '') + (R.pre ? tile('Payé à la commande', money(R.pre)) : '') + (R.offN ? tile('Articles offerts', R.offN, 'valeur ' + money(R.offVal)) : '') + '</div>' +
     (R.bad ? '<p class="hint">' + R.bad + ' fichier' + (R.bad > 1 ? 's' : '') + ' illisible' + (R.bad > 1 ? 's' : '') + ' ignoré' + (R.bad > 1 ? 's' : '') + '.</p>' : '') + '</section>';
   // Par stand
@@ -3297,9 +3302,11 @@ function renderSapResume() {
     days.map(function (d) { var tt = 0; var cells = stIds.map(function (id) { var v = R.perDay[d][id] || 0; tt += v; return '<td class="r num">' + (v ? money(v) : '—') + '</td>'; }).join(''); return '<tr><td>' + esc(shortDate(d)) + '</td>' + (stIds.length > 1 ? cells : '') + '<td class="r num"><strong>' + money(tt) + '</strong></td></tr>'; }).join('') +
     (days.length > 1 ? '<tr class="tot"><td>Total</td>' + (stIds.length > 1 ? stIds.map(function (id) { return '<td class="r num">' + money(R.perStand[id].total) + '</td>'; }).join('') : '') + '<td class="r num">' + money(R.total) + '</td></tr>' : '') + '</tbody></table></div></section>';
   // Par article
-  var tq = 0;
+  var tq = 0; R.artOrder.forEach(function (k) { tq += R.art[k].q; });
+  function rsArtRow(a) { return '<tr><td>' + esc(a.lib) + (a.libre ? ' <span class="tag">article libre</span>' : '') + (a.off ? ' <span class="tag">offert</span>' : '') + '</td>' + (stIds.length > 1 ? stIds.map(function (id) { return '<td class="r num">' + (a.per[id] || '—') + '</td>'; }).join('') : '') + '<td class="r num"><strong>' + a.q + '</strong></td><td class="r num">' + money(a.m) + '</td></tr>'; }
   h += '<section class="rssec"><h3>Par article</h3><div class="scroll"><table class="stab bil"><thead><tr><th>Article</th>' + (stIds.length > 1 ? stIds.map(function (id) { return '<th class="r">' + esc(R.perStand[id].nom) + '</th>'; }).join('') : '') + '<th class="r">Quantité</th><th class="r">Montant</th></tr></thead><tbody>' +
-    R.artOrder.map(function (k) { var a = R.art[k]; tq += a.q; return '<tr><td>' + esc(a.lib) + (a.libre ? ' <span class="tag">article libre</span>' : '') + (a.off ? ' <span class="tag">offert</span>' : '') + '</td>' + (stIds.length > 1 ? stIds.map(function (id) { return '<td class="r num">' + (a.per[id] || '—') + '</td>'; }).join('') : '') + '<td class="r num"><strong>' + a.q + '</strong></td><td class="r num">' + money(a.m) + '</td></tr>'; }).join('') +
+    (function () { var out = '', prev = null; function sub(g) { var G = R.grp[g]; return '<tr class="sssub"><td>Sous-total ' + (g === 'sap' ? 'sapins' : 'autres') + '</td>' + (stIds.length > 1 ? stIds.map(function (id) { return '<td class="r num">' + (G.per[id] || 0) + '</td>'; }).join('') : '') + '<td class="r num">' + G.q + '</td><td class="r num">' + money(G.m) + '</td></tr>'; }
+      R.artOrder.forEach(function (k, i) { var a = R.art[k]; if (prev && a.grp !== prev) out += sub(prev); prev = a.grp; out += rsArtRow(a); }); if (prev) out += sub(prev); return out; })() +
     '<tr class="tot"><td>Total</td>' + (stIds.length > 1 ? stIds.map(function (id) { var s = 0; R.artOrder.forEach(function (k) { s += R.art[k].per[id] || 0; }); return '<td class="r num">' + s + '</td>'; }).join('') : '') + '<td class="r num">' + tq + '</td><td class="r num">' + money(R.artOrder.reduce(function (s, k) { return s + R.art[k].m; }, 0)) + '</td></tr></tbody></table></div>' +
     '<p class="hint">' + R.nFiles + ' fichier' + (R.nFiles > 1 ? 's' : '') + ' de ventes (un par stand et par jour, le plus récent si une tablette a envoyé plusieurs fois)' + (RS.treeAt ? ', liste lue à ' + String(RS.treeAt.getHours()).padStart(2, '0') + ':' + String(RS.treeAt.getMinutes()).padStart(2, '0') : '') + '. Ventes annulées non comptées.</p></section>';
   el.innerHTML = band + '<main>' + main + h + '</main>' + vToast();
@@ -3311,7 +3318,10 @@ function rsCsv() {
   rows.push(['Total', R.n, R.cash, R.bc, R.np, R.pre, R.liv, R.total], [], ['Jour'].concat(st.map(function (id) { return R.perStand[id].nom; }), ['Total (€)']));
   Object.keys(R.days).sort().forEach(function (d) { var tt = 0; rows.push([d].concat(st.map(function (id) { var v = R.perDay[d][id] || 0; tt += v; return v; }), [tt])); });
   rows.push([], ['Article'].concat(st.map(function (id) { return R.perStand[id].nom; }), ['Quantité', 'Montant (€)']));
-  R.artOrder.forEach(function (k) { var a = R.art[k]; rows.push([a.lib + (a.off ? ' (offert)' : '')].concat(st.map(function (id) { return a.per[id] || 0; }), [a.q, a.m])); });
+  var prevG = null; function subRow(g) { var G = R.grp[g]; rows.push(['Sous-total ' + (g === 'sap' ? 'sapins' : 'autres')].concat(st.map(function (id) { return G.per[id] || 0; }), [G.q, G.m])); }
+  R.artOrder.forEach(function (k) { var a = R.art[k]; if (prevG && a.grp !== prevG) subRow(prevG); prevG = a.grp; rows.push([a.lib + (a.off ? ' (offert)' : '')].concat(st.map(function (id) { return a.per[id] || 0; }), [a.q, a.m])); });
+  if (prevG) subRow(prevG);
+  rows.push(['Total'].concat(st.map(function (id) { var s2 = 0; R.artOrder.forEach(function (k) { s2 += R.art[k].per[id] || 0; }); return s2; }), [R.grp.sap.q + R.grp.aut.q, R.grp.sap.m + R.grp.aut.m]));
   download('resume-ventes-sapins_' + RS.from + '_' + RS.to + '.csv', rows); toast('Fichier pour Excel téléchargé');
 }
 document.addEventListener('click', function (e) {
