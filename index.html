@@ -3971,7 +3971,7 @@ function catErrors(d) {
       if (seenC[k.id]) e.push('Identifiant de catégorie en double : ' + k.id + '.'); seenC[k.id] = 1;
       k.produits.forEach(function (p, j) { var pn = String(p.libelle || '').trim();
         if (!pn) e.push(kn + ', boisson n° ' + (j + 1) + ' : le libellé est vide.');
-        if (!(Math.round(p.cases) === p.cases && p.cases >= 1)) e.push(kn + ', ' + (pn || 'boisson n° ' + (j + 1)) + ' : le nombre de cases doit être un entier (1 ou plus).');
+        if (!(Math.round(p.cases) === p.cases && p.cases >= 0)) e.push(kn + ', ' + (pn || 'boisson n° ' + (j + 1)) + ' : le nombre de cases doit être un entier (0 ou plus).');
         if (seenP[p.id]) e.push('Identifiant de boisson en double : ' + p.id + ' (' + (pn || '?') + ').'); seenP[p.id] = 1; });
     });
     var rcS = barRacErr(d); if (rcS) e.push(rcS);
@@ -4112,7 +4112,7 @@ function vCategory(k, ci) {
     return '<tr class="' + (p.actif ? '' : 'off') + '"><td><input type="text" id="lib-' + esc(p.id) + '" aria-label="Libellé" data-cf="p.libelle" data-ci="' + ci + '" data-pi="' + pi + '" value="' + esc(p.libelle) + '"></td>' +
       (so ? '<td><select aria-label="Format" data-cf="p.format" data-ci="' + ci + '" data-pi="' + pi + '"><option value="verre"' + (p.format !== 'bouteille' ? ' selected' : '') + '>Verre</option><option value="bouteille"' + (p.format === 'bouteille' ? ' selected' : '') + '>Bouteille</option></select></td>' +
         '<td class="r"><input type="text" inputmode="numeric" class="price num" id="cases-' + esc(p.id) + '" aria-label="Nombre de cases" data-cf="p.cases" data-ci="' + ci + '" data-pi="' + pi + '" value="' + (isNaN(p.cases) ? '' : p.cases) + '"></td>' +
-        '<td class="r num faint" id="eq-' + esc(p.id) + '">' + (pc && p.cases > 0 ? money(p.cases * pc) : '—') + '</td>'
+        '<td class="r num faint" id="eq-' + esc(p.id) + '">' + (p.cases === 0 ? 'offerte' : pc && p.cases > 0 ? money(p.cases * pc) : '—') + '</td>'
       : '<td class="r"><input type="text" inputmode="decimal" class="price num" id="prix-' + esc(p.id) + '" aria-label="Prix en euros" data-cf="p.prix" data-ci="' + ci + '" data-pi="' + pi + '" value="' + (isNaN(p.prix) ? '' : String(p.prix).replace('.', ',')) + '"></td>') +
       '<td class="c"><input type="checkbox" aria-label="Visible en caisse" data-cf="p.actif" data-ci="' + ci + '" data-pi="' + pi + '"' + (p.actif ? ' checked' : '') + '></td>' +
       '<td class="r ord"><button data-c="pUp" data-ci="' + ci + '" data-pi="' + pi + '" aria-label="Monter"' + (pi ? '' : ' disabled') + '>↑</button><button data-c="pDown" data-ci="' + ci + '" data-pi="' + pi + '" aria-label="Descendre"' + (pi < k.produits.length - 1 ? '' : ' disabled') + '>↓</button><button class="x" data-c="pDel" data-ci="' + ci + '" data-pi="' + pi + '" aria-label="Supprimer ' + esc(p.libelle) + '">✕</button></td></tr>';
@@ -4192,7 +4192,7 @@ function catInput(el) {
   else if (f === 'c.prefixe') { if (val) delete d.categories[ci].prefixe; else d.categories[ci].prefixe = false; }
   else if (f === 'p.libelle') d.categories[ci].produits[pi].libelle = val;
   else if (f === 'p.prix') d.categories[ci].produits[pi].prix = parsePrice(val);
-  else if (f === 'p.cases') { var pp = d.categories[ci].produits[pi], cv = parsePrice(val); pp.cases = cv; var eq = document.getElementById('eq-' + pp.id); if (eq) eq.textContent = prixCase(d) && cv > 0 ? money(cv * prixCase(d)) : '—'; }
+  else if (f === 'p.cases') { var pp = d.categories[ci].produits[pi], cv = parsePrice(val); pp.cases = cv; var eq = document.getElementById('eq-' + pp.id); if (eq) eq.textContent = cv === 0 ? 'offerte' : prixCase(d) && cv > 0 ? money(cv * prixCase(d)) : '—'; }
   else if (f === 'p.format') d.categories[ci].produits[pi].format = val;
   else if (f === 'e.libelle') d.entrees[i].libelle = val;
   else if (f === 'e.prix') d.entrees[i].prix = parsePrice(val);

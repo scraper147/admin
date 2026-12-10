@@ -84,6 +84,7 @@ Les nouveaux fichiers de ventes du bar couvrent une journée de 6 h à 6 h (« S
 Mêmes écrans que pour le Bar, pour les **boissons** de la soirée (en cases) :
 
 - **Offres** : même assistant en 4 étapes. Les remises sont **Cases en moins**, **Nombre de cases fixe** (0 = offerte) ou **X achetés, Y offerts**. Il n'y a pas de choix de point de vente : l'offre vaut pour toutes les caisses Boissons. Une soirée va de midi à midi.
+- **Catalogue** : une boisson peut être à **0 case** (« offerte », par exemple l'eau). L'app soirée doit d'abord être mise à jour (consigne `prompt-soiree-boisson-0-case.md`) avant de publier une boisson à 0 case.
 - **Paramètres › Raccourci article** : une boisson en bouton « + … », toujours visible dans la caisse Boissons.
 - **Publication** : les deux partent avec « Publier la version N » du catalogue Chlorophylle Night.
 - **Bilan** : la section **Offres** montre les boissons servies en offre, les cases barrées, les cases offertes et leur valeur.
