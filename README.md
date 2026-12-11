@@ -90,6 +90,10 @@ Mêmes écrans que pour le Bar, pour les **boissons** de la soirée (en cases) :
 - **Bilan** : la section **Offres** montre les boissons servies en offre, les cases barrées, les cases offertes et leur valeur.
 - **App soirée** : elle doit être mise à jour avec la consigne `prompt-soiree-offres-raccourci.md`.
 
+## Plusieurs tablettes sur un même point de vente
+
+Depuis la v68, les bilans (Bar, Sapins), le Résumé de ventes, le Stock, les Factures, les Livraisons, les Offres et la Caisse comptent **un fichier par tablette et par jour**. Deux tablettes sur le même stand s'additionnent. Pour une même tablette et un même jour, seul le fichier le plus récent compte. La tablette est reconnue par son identifiant (`appareil` dans le fichier, sinon la fin du nom du fichier `AAAA-MM-JJ_<pdv>_<nom>_<appareil>.json`).
+
 ## Bilan depuis le dépôt des ventes
 
 Les caisses envoient leurs exports dans le dépôt privé `ventes`. Le Bilan peut les lire directement :

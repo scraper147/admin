@@ -596,22 +596,26 @@ function dedupe() {
   FILES.forEach(function (f) {
     if (!f.data) return;
     var k = fileDedupKey(f);
-    if (best[k] !== f) { f.status = 'rep'; f.note = f.caisse === 'soiree' ? 'Remplacé par un export plus récent du même appareil pour la même soirée (' + best[k].name + ').' : 'Remplacé par un export plus récent du même point de vente et du même jour (' + best[k].name + ').'; }
+    if (best[k] !== f) { f.status = 'rep'; f.note = f.caisse === 'soiree' ? 'Remplacé par un export plus récent du même appareil pour la même soirée (' + best[k].name + ').' : 'Remplacé par un export plus récent de la même tablette et du même jour (' + best[k].name + ').'; }
     else f.note = '';
   });
 }
+/* v68 : plusieurs tablettes peuvent servir le même point de vente : un fichier = une tablette + un jour.
+   Identifiant de la tablette : champ appareil.id du fichier, sinon dernier morceau du nom AAAA-MM-JJ_<pdv>_<nom>_<appareil>.json */
+function devOfPath(p) { var m = /\d{4}-?\d{2}-?\d{2}_[^_\/›]+_.*_([A-Za-z0-9]+)\.json$/i.exec(String(p || '')); return m ? m[1] : ''; }
+function devOf(d, p) { return (d && d.appareil && typeof d.appareil === 'object' && d.appareil.id) || devOfPath(p) || ''; }
 function fileDedupKey(f) {
   if (f.caisse === 'soiree') return 'soiree|' + (f.data.appareil && f.data.appareil.id) + '|' + f.data.soiree;
-  return f.caisse + '|' + (f.data.pointDeVente && f.data.pointDeVente.id) + '|' + f.data.date;
+  return f.caisse + '|' + (f.data.pointDeVente && f.data.pointDeVente.id) + '|' + devOf(f.data, f.name) + '|' + f.data.date;
 }
 function activeFiles() { fixCaisse(); return FILES.filter(function (f) { return f.status === 'ok' && f.caisse === F.caisse; }); }
 function allSales() {
   var seen = {}, out = [];
   activeFiles().forEach(function (f) {
-    var bar = f.data.pointDeVente || { id: '?', nom: T().inconnu };
+    var bar = f.data.pointDeVente || { id: '?', nom: T().inconnu }, dv = devOf(f.data, f.name);
     f.data.ventes.forEach(function (v) {
       if (!v || typeof v.horodatage !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}/.test(v.horodatage)) return; // vente incomplète : ignorée
-      if (seen[v.id]) return; seen[v.id] = 1;
+      var sk = dv + '|' + v.id; if (seen[sk]) return; seen[sk] = 1; // même numéro de vente possible sur deux tablettes
       var pv = v.pointDeVente || bar;
       out.push({ v: v, bar: pv.nom, barId: pv.id, soiree: soireeOf(v.horodatage) });
     });
@@ -841,7 +845,7 @@ function caisseRows() {
     var tir = Array.isArray(d.ouverturesTiroir) ? d.ouverturesTiroir : null;
     var sv = tir ? tir.filter(function (o) { return o && !o.venteId; }) : [];
     var cx = BIL_CUR === 'sapin' && p.id ? cxForBilan(d.date, p.id, d) : null;
-    return { key: (p.id || '?') + '|' + d.date, day: d.date, barId: p.id, bar: p.nom || p.id, c: cx || d.caisse, cxf: !!cx, has: 'caisse' in d || !!cx, tir: tir, sansVente: sv, nsv: typeof d.nombreOuverturesSansVente === 'number' ? d.nombreOuverturesSansVente : sv.length, name: f.name };
+    return { key: (p.id || '?') + '|' + devOf(d, f.name) + '|' + d.date, day: d.date, barId: p.id, bar: p.nom || p.id, c: cx || d.caisse, cxf: !!cx, has: 'caisse' in d || !!cx, tir: tir, sansVente: sv, nsv: typeof d.nombreOuverturesSansVente === 'number' ? d.nombreOuverturesSansVente : sv.length, name: f.name };
   }).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : String(a.bar).localeCompare(String(b.bar)); });
 }
 function cNum(x) { return typeof x === 'number' && !isNaN(x) ? x : 0; }
@@ -1490,15 +1494,15 @@ function ssStart(doc) {
 /* ---------- Ventes de la Caisse Sapins (dossier sapin/ du dépôt ventes) ----------
    Chaque fichier est résumé une seule fois (gardé par son sha) : point de vente, jour, quantités par article. */
 var SV = { loaded: false, loading: false, err: null, files: [], cache: null, at: null };
-var SV_KEY = 'admin-sapventes-4';
+var SV_KEY = 'admin-sapventes-5';
 try { ['admin-sapventes', 'admin-sapventes-2', 'admin-sapventes-3'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
 function svCache() {
   if (!SV.cache) { try { SV.cache = JSON.parse(lsGet(SV_KEY) || '{}') || {}; } catch (e) { SV.cache = {}; } }
   return SV.cache;
 }
-function svSummary(d) {
+function svSummary(d, path) {
   if (!d || d.format !== 'agri-garden-caisse/ventes' || !Array.isArray(d.ventes)) return { ok: false };
-  var fp = d.pointDeVente || {}, s = { ok: true, key: (fp.id || '?') + '|' + (d.date || ''), maj: d.miseAJour || '', names: {}, q: {}, libres: 0, ids: [], offres: {} };
+  var fp = d.pointDeVente || {}, s = { ok: true, key: (fp.id || '?') + '|' + devOf(d, path) + '|' + (d.date || ''), maj: d.miseAJour || '', names: {}, q: {}, libres: 0, ids: [], offres: {} };
   if (fp.id) s.names[fp.id] = fp.nom || fp.id;
   d.ventes.forEach(function (v) {
     if (!v || v.annulation || typeof v.horodatage !== 'string') return;
@@ -1522,7 +1526,7 @@ function svLoad() {
   ghFetch('/repos/' + SALES_REPO + '/git/trees/HEAD?recursive=1', {}, tok).then(function (t) {
     var files = (t.tree || []).filter(function (x) { return x.type === 'blob' && /^sapin\//.test(x.path) && !/^sapin\/(stock|caisse|commandes|factures|livraisons)\//.test(x.path) && /\.json$/i.test(x.path); });
     var cache = svCache(), todo = files.filter(function (f) { return !cache[f.sha]; });
-    return Promise.all(todo.map(function (f) { return bghRaw(f.path, tok).then(function (txt) { var s; try { s = svSummary(JSON.parse(txt)); } catch (e) { s = { ok: false }; } cache[f.sha] = s; }); })).then(function () {
+    return Promise.all(todo.map(function (f) { return bghRaw(f.path, tok).then(function (txt) { var s; try { s = svSummary(JSON.parse(txt), f.path); } catch (e) { s = { ok: false }; } cache[f.sha] = s; }); })).then(function () {
       var keep = {}; files.forEach(function (f) { keep[f.sha] = cache[f.sha]; }); SV.cache = keep;
       try { localStorage.setItem(SV_KEY, JSON.stringify(keep)); } catch (e) {}
       SV.files = files; SV.loaded = true; SV.loading = false; SV.at = new Date(); render();
@@ -2069,12 +2073,14 @@ function cxLoadSales() {
   var lst = function (dir) { return ghFetch('/repos/' + SALES_REPO + '/contents/' + dir, {}, tok).then(function (l) { return Array.isArray(l) ? l : []; }, function (e) { if (e.status === 404) return []; throw e; }); };
   Promise.all([lst('sapin/ventes'), lst('sapin')]).then(function (ls) { return ls[0].concat(ls[1]); }).then(function (l) {
     var hits = (Array.isArray(l) ? l : []).filter(function (f) { return f.type === 'file' && f.name.indexOf(date + '_' + pdv + '_') === 0 && /\.json$/i.test(f.name); });
-    return Promise.all(hits.map(function (f) { return bghRaw(f.path, tok).then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } }); }));
+    return Promise.all(hits.map(function (f) { return bghRaw(f.path, tok).then(function (t) { try { var j = JSON.parse(t); if (j && typeof j === 'object') j.__dev = devOf(j, f.path); return j; } catch (e) { return null; } }); }));
   }, function (e) { if (e.status === 404) return []; throw e; }).then(function (docs) {
     if (CX.date !== date || CX.pdv !== pdv) return;
-    var best = null; docs.forEach(function (d) { if (d && d.format === 'agri-garden-caisse/ventes' && (!best || (d.miseAJour || '') > (best.miseAJour || ''))) best = d; });
-    var sc = best ? cxSalesCash(best) : null;
-    CX.sales = best ? { v: sc.v, exact: sc.exact, at: best.miseAJour || '', n: (best.ventes || []).filter(function (x) { return x && !x.annulation; }).length, tiroir: best.caisse && best.caisse.source !== 'fichier-caisse' && Array.isArray(best.caisse.comptages) ? best.caisse : null } : { v: 0, none: true };
+    /* v68 : une tablette = un fichier ; plusieurs tablettes sur le stand → leurs ventes cash s'additionnent */
+    var byDev = {}, best = null; docs.forEach(function (d) { if (!d || d.format !== 'agri-garden-caisse/ventes') return; var k = d.__dev || ''; if (!byDev[k] || (d.miseAJour || '') > (byDev[k].miseAJour || '')) byDev[k] = d; if (!best || (d.miseAJour || '') > (best.miseAJour || '')) best = d; });
+    var devs = Object.keys(byDev), sc = null;
+    if (best) { sc = { v: 0, exact: true }; devs.forEach(function (k) { var x = cxSalesCash(byDev[k]); sc.v = cxR2(sc.v + x.v); if (!x.exact) sc.exact = false; }); }
+    CX.sales = best ? { v: sc.v, exact: sc.exact, at: best.miseAJour || '', n: devs.reduce(function (a, k) { return a + (byDev[k].ventes || []).filter(function (x) { return x && !x.annulation; }).length; }, 0), tablettes: devs.length, tiroir: best.caisse && best.caisse.source !== 'fichier-caisse' && Array.isArray(best.caisse.comptages) ? best.caisse : null } : { v: 0, none: true };
     CX.salesLoading = false; render();
   }).catch(function (e) { CX.salesLoading = false; CX.sales = { v: 0, err: bghErr(e) }; render(); });
 }
@@ -2679,9 +2685,9 @@ function hsPayTxt(p) { p = p || {}; return p.mode === 'cash' ? 'cash' : p.mode =
 
 /* ---------- Gestion sapin › Factures ---------- */
 var FA = { year: null, files: null, data: {}, loading: false, err: null, at: null, f: { stand: 'all', pay: 'all', est: 'all', from: '', to: '' }, open: null };
-function faExtract(d) {
+function faExtract(d, path) {
   if (!d || d.format !== 'agri-garden-caisse/ventes' || !Array.isArray(d.ventes)) return { ok: false };
-  var fp = d.pointDeVente || {}, out = { ok: true, key: (fp.id || '?') + '|' + (d.date || ''), maj: d.miseAJour || '', ventes: [] };
+  var fp = d.pointDeVente || {}, dv = devOf(d, path), out = { ok: true, key: (fp.id || '?') + '|' + dv + '|' + (d.date || ''), dev: dv, maj: d.miseAJour || '', ventes: [] };
   d.ventes.forEach(function (v) { if (v && !v.annulation && typeof v.horodatage === 'string' && ((v.facture && typeof v.facture === 'object') || (v.lignes || []).some(isLivLine))) out.ventes.push({ v: v, pv: v.pointDeVente || fp }); });
   return out; // en mémoire seulement : noms, adresses et e-mails ne sont pas gardés dans le navigateur
 }
@@ -2694,7 +2700,7 @@ function faLoad() {
     function next() {
       if (i >= todo.length) return Promise.resolve();
       var f = todo[i++];
-      return bghRaw(f.path, tok).then(function (txt) { var s; try { s = faExtract(JSON.parse(txt)); } catch (e) { s = { ok: false }; } FA.data[f.sha] = s; }, function () {}).then(next);
+      return bghRaw(f.path, tok).then(function (txt) { var s; try { s = faExtract(JSON.parse(txt), f.path); } catch (e) { s = { ok: false }; } FA.data[f.sha] = s; }, function () {}).then(next);
     }
     return Promise.all([next(), next(), next(), next(), next(), next()]).then(function () { FA.files = files; FA.loading = false; FA.at = new Date(); render(); });
   }).catch(function (e) { FA.loading = false; FA.files = FA.files || []; FA.err = bghErr(e); render(); });
@@ -2703,7 +2709,7 @@ function faAll() {
   var best = {};
   (FA.files || []).forEach(function (f) { var s = FA.data[f.sha]; if (!s || !s.ok) return; if (!best[s.key] || s.maj > best[s.key].maj) best[s.key] = s; });
   var seen = {}, out = [];
-  Object.keys(best).forEach(function (k) { best[k].ventes.forEach(function (x) { if (!x.v.facture || typeof x.v.facture !== 'object' || seen[x.v.id]) return; seen[x.v.id] = 1; out.push({ v: x.v, day: x.v.horodatage.slice(0, 10), pvId: x.pv.id || '?', pvNom: x.pv.nom || x.pv.id || '?' }); }); });
+  Object.keys(best).forEach(function (k) { var dv = best[k].dev || ''; best[k].ventes.forEach(function (x) { if (!x.v.facture || typeof x.v.facture !== 'object' || seen[dv + '|' + x.v.id]) return; seen[dv + '|' + x.v.id] = 1; out.push({ v: x.v, day: x.v.horodatage.slice(0, 10), pvId: x.pv.id || '?', pvNom: x.pv.nom || x.pv.id || '?' }); }); });
   return out.sort(function (a, b) { return a.v.horodatage < b.v.horodatage ? -1 : a.v.horodatage > b.v.horodatage ? 1 : 0; });
 }
 function faLines(v) { return (v.lignes || []).map(function (l) { return (+l.quantite || 0) + ' × ' + (l.libelle || ''); }); }
@@ -2824,7 +2830,7 @@ function lvAll() {
   var best = {};
   (FA.files || []).forEach(function (f) { var s = FA.data[f.sha]; if (!s || !s.ok) return; if (!best[s.key] || s.maj > best[s.key].maj) best[s.key] = s; });
   var seen = {}, out = [];
-  Object.keys(best).forEach(function (k) { best[k].ventes.forEach(function (x) { if (!(x.v.lignes || []).some(isLivLine) || seen[x.v.id]) return; seen[x.v.id] = 1; out.push({ v: x.v, id: x.v.id, yr: x.v.horodatage.slice(0, 4), day: x.v.horodatage.slice(0, 10), t: x.v.horodatage.slice(11, 16), pvId: x.pv.id || '?', pvNom: x.pv.nom || x.pv.id || '?' }); }); });
+  Object.keys(best).forEach(function (k) { var dv = best[k].dev || ''; best[k].ventes.forEach(function (x) { if (!(x.v.lignes || []).some(isLivLine) || seen[dv + '|' + x.v.id]) return; seen[dv + '|' + x.v.id] = 1; out.push({ v: x.v, id: x.v.id, yr: x.v.horodatage.slice(0, 4), day: x.v.horodatage.slice(0, 10), t: x.v.horodatage.slice(11, 16), pvId: x.pv.id || '?', pvNom: x.pv.nom || x.pv.id || '?' }); }); });
   if (LV.year) { var cd = coDocFor(LV.year); coList(cd).forEach(function (c) { if (c.mode !== 'livraison' || c.statut === 'annulee') return; var L = c.livraison || {};
     out.push({ cmd: c, id: c.id, yr: LV.year, day: L.date || '', t: L.creneau || '', pvId: '_cmd', pvNom: 'Commandes' }); }); }
   return out.sort(function (a, b) { var da = a.day || '9999', db = b.day || '9999'; return da < db ? -1 : da > db ? 1 : a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
@@ -3209,7 +3215,7 @@ function rsList() {
   RS.loading = true; RS.err = null; render();
   ghFetch('/repos/' + SALES_REPO + '/git/trees/HEAD?recursive=1', {}, tok).then(function (t) { return t; }, function (e) { if (e.status === 409) return { tree: [] }; throw e; }).then(function (t) {
     RS.tree = (t.tree || []).filter(function (x) { return x.type === 'blob' && /^sapin\//.test(x.path) && !/^sapin\/(stock|caisse|commandes|factures|livraisons)\//.test(x.path) && /\.json$/i.test(x.path); })
-      .map(function (x) { var p = rsParse(x.path); return p ? { path: x.path, sha: x.sha, date: p.date, pdv: p.pdv } : null; }).filter(Boolean);
+      .map(function (x) { var p = rsParse(x.path); return p ? { path: x.path, sha: x.sha, date: p.date, pdv: p.pdv, app: devOfPath(x.path) } : null; }).filter(Boolean);
     RS.loading = false; RS.treeAt = new Date();
     if (!RS.from && RS.tree.length) { var last = RS.tree.map(function (f) { return f.date; }).sort().pop(); RS.from = RS.to = last; }
     render();
@@ -3243,14 +3249,14 @@ var RS_SAPINS = ['nordmann', 'fraseri', 'epicea', 'sapins en motte'];
 function rsGrp(cat) { var c = String(cat || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); return RS_SAPINS.indexOf(c) >= 0 ? 'sap' : 'aut'; }
 function rsCompute() {
   var files = rsFiles(), best = {}, R = { nFiles: 0, bad: 0, n: 0, ann: 0, total: 0, cash: 0, bc: 0, np: 0, pre: 0, liv: 0, offN: 0, offVal: 0, perStand: {}, perDay: {}, days: {}, art: {}, artOrder: [], stands: rsSel() };
-  files.forEach(function (f) { var d = RS.data[f.sha]; if (d === false) { R.bad++; return; } if (!d) return; var k = f.pdv + '|' + f.date; if (!best[k] || (d.miseAJour || '') > (best[k].miseAJour || '')) best[k] = d; });
+  files.forEach(function (f) { var d = RS.data[f.sha]; if (d === false) { R.bad++; return; } if (!d) return; var k = f.pdv + '|' + f.date + '|' + devOf(d, f.path); if (!best[k] || (d.miseAJour || '') > (best[k].miseAJour || '')) best[k] = d; });
   var seen = {}, catOrder = {};
   if (RS.cat) { var i = 0; RS.cat.categories.forEach(function (k) { k.produits.forEach(function (p) { catOrder[p.id] = ++i; }); }); }
   Object.keys(best).forEach(function (key) {
     var d = best[key], pdv = key.split('|')[0], day = key.split('|')[1]; R.nFiles++;
     var ps = R.perStand[pdv] || (R.perStand[pdv] = { nom: (d.pointDeVente && d.pointDeVente.nom) || pdv, n: 0, total: 0, cash: 0, bc: 0, np: 0, pre: 0, liv: 0 });
     d.ventes.forEach(function (v) {
-      if (!v || typeof v.horodatage !== 'string' || seen[v.id]) return; seen[v.id] = 1;
+      var sk = key.split('|')[2] + '|' + v.id; if (!v || typeof v.horodatage !== 'string' || seen[sk]) return; seen[sk] = 1;
       if (v.annulation) { R.ann++; return; }
       var p = v.paiement || {}, t = +v.total || 0, np = vNonPaye(v), pre = v.commande && typeof v.commande === 'object' ? Math.max(0, +v.commande.dejaPaye || 0) : 0;
       R.n++; R.total += t; R.cash += +p.cash || 0; R.bc += +p.bancontact || 0; R.np += np; R.pre += pre;
