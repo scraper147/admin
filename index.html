@@ -560,8 +560,8 @@ function soireeOf(iso) {
   var d = dParts(iso); if (hh(iso) < CUT) d.setDate(d.getDate() - 1);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
-function slot0() { return F.caisse === 'sapin' ? 6 : F.caisse === 'soiree' ? 12 : 18; } // heure de la 1re colonne du graphique
-function slot(iso) { var h = hh(iso); return (h - slot0() + 24) % 24; } // Caisse Bar : 0 = 18 h ... 23 = 17 h
+function slot0() { return F.caisse === 'soiree' ? 12 : 6; } // heure de la 1re colonne du graphique (v69 : Bar et Sapins de 6 h à 6 h)
+function slot(iso) { var h = hh(iso); return (h - slot0() + 24) % 24; } // Caisse Bar : 0 = 6 h ... 23 = 5 h (journée de 6 h à 6 h, comme soireeOf)
 
 /* ---------- Chargement ---------- */
 function addFiles(list) {
@@ -735,7 +735,7 @@ function vFilters() {
   return '<div class="filters"><div class="in">' +
     (caisses().length > 1 ? '<div class="fgroup"><span>Caisse</span>' + caisses().map(function (c) { return '<button class="chip' + (F.caisse === c ? ' on' : '') + '" data-a="caisse" data-v="' + c + '">' + CAISSE_LABEL[c] + '</button>'; }).join('') + '</div>' : '') +
     '<div class="fgroup"><span>' + T().per + '</span>' + ss.map(function (s) { return '<button class="chip' + (F.soiree === s ? ' on' : '') + '" data-a="soiree" data-v="' + s + '">' + shortDate(s) + '</button>'; }).join('') +
-    (ss.length > 1 ? '<button class="chip' + (F.soiree === 'all' ? ' on' : '') + '" data-a="soiree" data-v="all">Toutes</button>' : '') + (F.caisse === 'bar' && F.soiree !== 'all' && activeFiles().some(function (f) { return f.data.debutJournee && f.data.date === F.soiree; }) ? '<span class="j66">Soirée du ' + esc(dmy(F.soiree).slice(0, 5)) + ' (de 6 h à 6 h)</span>' : '') + '</div>' +
+    (ss.length > 1 ? '<button class="chip' + (F.soiree === 'all' ? ' on' : '') + '" data-a="soiree" data-v="all">Toutes</button>' : '') + (F.caisse === 'bar' && F.soiree !== 'all' ? '<span class="j66">Soirée du ' + esc(dmy(F.soiree).slice(0, 5)) + ' (de 6 h à 6 h)</span>' : '') + '</div>' +
     (bs.length > 1 ? '<div class="fgroup"><span>' + T().pdv + '</span><button class="chip' + (F.bar === 'all' ? ' on' : '') + '" data-a="bar" data-v="all">Tous</button>' +
       bs.map(function (b) { return '<button class="chip' + (F.bar === b.id ? ' on' : '') + '" data-a="bar" data-v="' + esc(b.id) + '">' + esc(b.nom) + '</button>'; }).join('') + '</div>' : '') +
     '<div class="right"><label class="btn">+ Ajouter des fichiers<input type="file" accept=".json,application/json" multiple data-files></label>' +
