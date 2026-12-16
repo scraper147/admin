@@ -1383,6 +1383,7 @@ function ssLocal() {
 }
 function ssErrText(e) {
   if (e && e.status === 0) return 'Hors ligne : les modifications sont gardées sur cet appareil et seront envoyées au retour d’internet.';
+  if (ghIsLimit(e)) return GH_LIMIT_TXT;
   if (e && (e.status === 403 || e.status === 404)) return 'Le jeton n’a pas le droit d’écrire dans le dépôt ' + SALES_REPO + '. Il lui faut « Contents : Read and write » sur ce dépôt (voir Paramètres › Tester l’accès aux dépôts).';
   return ghErrText(e);
 }
@@ -3840,11 +3841,15 @@ function ghGetCatalogue(repo, token) {
     return { sha: j.sha, json: JSON.parse(b64utf8(j.content)) };
   }, function (e) { if (e.status === 404) return { sha: null, json: null }; throw e; });
 }
+/* 403/429 « rate limit » : limite temporaire de GitHub, le jeton n'est pas en cause */
+function ghIsLimit(e) { return !!e && (e.status === 429 || (e.status === 403 && /rate limit|abuse|secondary/i.test(e.message || ''))); }
+var GH_LIMIT_TXT = 'GitHub a reçu trop de demandes en peu de temps (limite temporaire de GitHub). Le jeton n’est pas en cause : attendez quelques minutes, puis réessayez.';
 function ghErrText(e, action) {
   if (!e || e.status === undefined) return 'Erreur inattendue : ' + esc(e && e.message || e);
+  if (ghIsLimit(e)) return GH_LIMIT_TXT;
   if (e.status === 0) return 'Impossible de joindre GitHub. Vérifiez la connexion internet de l’appareil. Dans la maquette claude.ai, GitHub est bloqué : cela fonctionnera une fois l’app hébergée sur GitHub Pages.';
   if (e.status === 401) return 'GitHub refuse le jeton : il a expiré ou a été révoqué. Créez un nouveau jeton et une nouvelle clé dans Paramètres.';
-  if (e.status === 403 || e.status === 404) return 'Le jeton n’a pas le droit ' + (action || 'd’écrire') + ' dans ce dépôt. Vérifiez qu’il donne accès au dépôt avec la permission « Contents : Read and write ».';
+  if (e.status === 403 || e.status === 404) return 'Le jeton n’a pas le droit ' + (action || 'd’écrire') + ' dans ce dépôt. Vérifiez qu’il donne accès au dépôt avec la permission « Contents : Read and write ».' + (e.message ? ' (GitHub : « ' + esc(e.message) + ' »)' : '');
   if (e.status === 409 || e.status === 422) return 'Le catalogue a changé sur GitHub pendant l’envoi. Rechargez-le, refaites vos modifications et publiez à nouveau.';
   return 'GitHub a répondu une erreur ' + e.status + (e.message ? ' (' + esc(e.message) + ')' : '') + '.';
 }
@@ -4838,7 +4843,8 @@ var SALES_REPO = 'scraper147/ventes';
 var BGH = { open: false, loading: false, files: null, sel: {}, err: null, busy: false, tab: null };
 function bghErr(e) {
   if (e && e.status === 0) return ghErrText(e);
-  if (e && (e.status === 404 || e.status === 403)) return 'Le jeton n’a pas accès au dépôt ' + SALES_REPO + '. Ajoutez-le au jeton sur GitHub (voir Paramètres).';
+  if (ghIsLimit(e)) return GH_LIMIT_TXT;
+  if (e && (e.status === 404 || e.status === 403)) return 'Le jeton n’a pas accès au dépôt ' + SALES_REPO + '. Ajoutez-le au jeton sur GitHub (voir Paramètres).' + (e.message ? ' (GitHub : « ' + esc(e.message) + ' »)' : '');
   return ghErrText(e);
 }
 function bghParse(path) {
@@ -4861,10 +4867,15 @@ function bghOpen() {
     B.loading = false; B.files = l.sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : (a.date || '') > (b.date || '') ? -1 : a.label.localeCompare(b.label); }); render();
   }, function (e) { B.loading = false; B.err = bghErr(e); B.files = []; render(); });
 }
+/* v71 : lectures des fichiers de ventes limitées à 4 à la fois (GitHub refuse en 403 « secondary rate limit » quand il reçoit des dizaines de demandes d'un coup) */
+var BGH_Q = { n: 0, wait: [] };
+function bghSlot(fn) { return new Promise(function (ok, ko) { function go() { BGH_Q.n++; fn().then(function (x) { BGH_Q.n--; nx(); ok(x); }, function (e) { BGH_Q.n--; nx(); ko(e); }); } function nx() { var w = BGH_Q.wait.shift(); if (w) w(); } if (BGH_Q.n < 4) go(); else BGH_Q.wait.push(go); }); }
 function bghRaw(path, token) {
   token = tokenFor(SALES_REPO) || token;
-  return fetch('https://api.github.com/repos/' + SALES_REPO + '/contents/' + path.split('/').map(encodeURIComponent).join('/'), { headers: { 'Accept': 'application/vnd.github.raw', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new GhError(r.status, ''); return r.text(); }, function () { throw new GhError(0, 'network'); });
+  return bghSlot(function () {
+    return fetch('https://api.github.com/repos/' + SALES_REPO + '/contents/' + path.split('/').map(encodeURIComponent).join('/'), { headers: { 'Accept': 'application/vnd.github.raw', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) return r.text().then(function (t) { var m = ''; try { m = JSON.parse(t).message || ''; } catch (e) {} throw new GhError(r.status, m); }, function () { throw new GhError(r.status, ''); }); return r.text(); }, function (e) { if (e instanceof GhError) throw e; throw new GhError(0, 'network'); });
+  });
 }
 function fileKey(p) { return p.replace(/\//g, ' › '); }
 function bghLoad(paths, soiree, quiet) {
